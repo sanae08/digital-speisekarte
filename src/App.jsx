@@ -7,6 +7,9 @@ const CompleteGuestFlow = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dietType, setDietType] = useState('all');
   const [glutenFreeOnly, setGlutenFreeOnly] = useState(false);
+  const [lactoseFreeOnly, setLactoseFreeOnly] = useState(false);
+  const [nutFreeOnly, setNutFreeOnly] = useState(false);
+  const [shellfishFreeOnly, setShellfishFreeOnly] = useState(false);
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(20);
   
@@ -14,6 +17,9 @@ const CompleteGuestFlow = () => {
   const [activeSearch, setActiveSearch] = useState('');
   const [activeDietType, setActiveDietType] = useState('all');
   const [activeGlutenFree, setActiveGlutenFree] = useState(false);
+  const [activeLactoseFree, setActiveLactoseFree] = useState(false);
+  const [activeNutFree, setActiveNutFree] = useState(false);
+  const [activeShellfishFree, setActiveShellfishFree] = useState(false);
   const [activeMinPrice, setActiveMinPrice] = useState(0);
   const [activeMaxPrice, setActiveMaxPrice] = useState(20);
 
@@ -33,6 +39,9 @@ const CompleteGuestFlow = () => {
       vegetarian: true,
       vegan: false,
       glutenFree: false,
+      lactoseFree: false,
+      nutFree: true,
+      shellfishFree: true,
       searchTerms: ['pizza', 'margherita']
     },
     {
@@ -46,7 +55,10 @@ const CompleteGuestFlow = () => {
       emoji: '🥗',
       vegetarian: false,
       vegan: false,
-      glutenFree: false,
+      glutenFree: true,
+      lactoseFree: false,
+      nutFree: true,
+      shellfishFree: true,
       searchTerms: ['salat', 'salad', 'caesar']
     },
     {
@@ -61,6 +73,9 @@ const CompleteGuestFlow = () => {
       vegetarian: true,
       vegan: true,
       glutenFree: true,
+      lactoseFree: true,
+      nutFree: true,
+      shellfishFree: true,
       searchTerms: ['bowl', 'vegan', 'gemüse']
     },
     {
@@ -75,6 +90,9 @@ const CompleteGuestFlow = () => {
       vegetarian: false,
       vegan: false,
       glutenFree: false,
+      lactoseFree: false,
+      nutFree: true,
+      shellfishFree: true,
       searchTerms: ['spaghetti', 'bolognese', 'pasta']
     },
     {
@@ -89,7 +107,27 @@ const CompleteGuestFlow = () => {
       vegetarian: false,
       vegan: false,
       glutenFree: false,
+      lactoseFree: true,
+      nutFree: false,
+      shellfishFree: true,
       searchTerms: ['burger', 'chicken', 'hähnchen']
+    },
+    {
+      id: 6,
+      name: 'Garnelen-Pasta',
+      nameEn: 'Shrimp Pasta',
+      price: 14.50,
+      priceStr: '14,50 €',
+      description: 'Pasta mit Garnelen in Knoblauch-Butter.',
+      descriptionEn: 'Pasta with shrips in garlic butter.',
+      emoji: '🍤',
+      vegetarian: false,
+      vegan: false,
+      glutenFree: false,
+      lactoseFree: false,
+      nutFree: true,
+      shellfishFree: false,
+      searchTerms: ['pasta', 'garnelen', 'shrimp', 'seafood']
     }
   ];
 
@@ -111,6 +149,9 @@ const CompleteGuestFlow = () => {
       vegan: 'Vegan',
       allergens: 'Allergene',
       glutenFreeOnly: 'Nur glutenfreie Gerichte anzeigen',
+      lactoseFreeOnly: 'Nur laktosefreie Gerichte anzeigen',
+      nutFreeOnly: 'Nur nussfreie Gerichte anzeigen',
+      shellfishFreeOnly: 'Nur schalentierfreie Gerichte anzeigen',
       priceRange: 'Preisbereich',
       priceFilter: 'Preis filtern',
       minPrice: 'Min (€)',
@@ -139,6 +180,9 @@ const CompleteGuestFlow = () => {
       vegan: 'Vegan',
       allergens: 'Allergens',
       glutenFreeOnly: 'Show gluten-free dishes only',
+      lactoseFreeOnly: 'Show lactose-free dishes only',
+      nutFreeOnly: 'Show nut-free dishes only',
+      shellfishFreeOnly: 'Show shellfish-free dishes only',
       priceRange: 'Price Range',
       priceFilter: 'Filter by Price',
       minPrice: 'Min (€)',
@@ -171,6 +215,21 @@ const CompleteGuestFlow = () => {
       filtered = filtered.filter(dish => dish.glutenFree);
     }
 
+    // Apply lactose-free filter
+    if (activeLactoseFree) {
+      filtered = filtered.filter(dish => dish.lactoseFree);
+    }
+
+    // Apply nut-free filter
+    if (activeNutFree) {
+      filtered = filtered.filter(dish => dish.nutFree);
+    }
+
+    // Apply shellfish-free filter
+    if (activeShellfishFree) {
+      filtered = filtered.filter(dish => dish.shellfishFree);
+    }
+
     // Apply price filter
     filtered = filtered.filter(dish => 
       dish.price >= activeMinPrice && dish.price <= activeMaxPrice
@@ -192,6 +251,9 @@ const CompleteGuestFlow = () => {
   const getActiveFilterText = () => {
     const filters = [];
     if (activeGlutenFree) filters.push('glutenfrei');
+    if (activeLactoseFree) filters.push('laktosefrei');
+    if (activeNutFree) filters.push('nussfrei');
+    if (activeShellfishFree) filters.push('schalentierfrei');
     if (activeDietType === 'vegan') filters.push('vegan');
     if (activeDietType === 'vegetarian') filters.push('vegetarisch');
     if (activeMinPrice > 0 || activeMaxPrice < 20) {
@@ -263,122 +325,75 @@ const CompleteGuestFlow = () => {
   );
 
   // SCREEN 3: Full Menu
-  const Screen3 = () => {
-    const [localSearch, setLocalSearch] = useState('');
-    const searchInputRef3 = useRef(null);
-
-    const handleSearchChange = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setLocalSearch(e.target.value);
-    };
-
-    // Filter dishes based on local search
-    const displayDishes = localSearch.trim() 
-      ? dishes.filter(dish => {
-          const searchLower = localSearch.toLowerCase();
-          return dish.searchTerms.some(term => term.includes(searchLower)) ||
-                 dish.name.toLowerCase().includes(searchLower) ||
-                 dish.nameEn.toLowerCase().includes(searchLower);
-        })
-      : dishes;
-
-    return (
-      <div className="min-h-screen bg-black">
-        <div className="sticky top-0 bg-black border-b border-gray-800 p-6 z-10">
-          <div className="flex items-center gap-4 mb-4">
-            <button
-              onClick={() => setCurrentScreen(2)}
-              className="text-yellow-400 hover:text-yellow-300 transition"
-            >
-              <ArrowLeft className="w-6 h-6" />
-            </button>
-            <h1 className="text-yellow-400 text-2xl font-bold flex-1">{getText('menu')}</h1>
-            <button
-              onClick={() => setCurrentScreen(4)}
-              className="text-yellow-400 hover:text-yellow-300 transition"
-            >
-              <Filter className="w-6 h-6" />
-            </button>
-          </div>
-        
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 pointer-events-none z-10" />
-            <input
-              ref={searchInputRef3}
-              type="text"
-              placeholder={getText('searchPlaceholder')}
-              value={localSearch}
-              onChange={handleSearchChange}
-              className="w-full bg-gray-900 text-white pl-12 pr-4 py-3 rounded-xl border border-gray-800 focus:border-yellow-400 focus:outline-none placeholder-gray-500"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck="false"
-            />
-          </div>
-
-          {/* Search Result Badge */}
-          {localSearch.trim() && (
-            <div className="mt-3 bg-yellow-400 text-black px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-2">
-              {getText('searchTerm')}: {localSearch}
-              <button
-                onClick={() => setLocalSearch('')}
-                className="hover:opacity-70"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          )}
+  const Screen3 = () => (
+    <div className="min-h-screen bg-black">
+      <div className="sticky top-0 bg-black border-b border-gray-800 p-6 z-10">
+        <div className="flex items-center gap-4 mb-4">
+          <button
+            onClick={() => setCurrentScreen(2)}
+            className="text-yellow-400 hover:text-yellow-300 transition"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </button>
+          <h1 className="text-yellow-400 text-2xl font-bold flex-1">{getText('menu')}</h1>
+          <button
+            onClick={() => setCurrentScreen(4)}
+            className="text-yellow-400 hover:text-yellow-300 transition"
+          >
+            <Filter className="w-6 h-6" />
+          </button>
         </div>
-
-        <div className="p-4 space-y-4 pb-24">
-          {displayDishes.length > 0 ? (
-            displayDishes.map((dish) => (
-              <div
-                key={dish.id}
-                className="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800"
-              >
-                <div className="flex gap-4 p-4">
-                  <div className="bg-gray-800 rounded-xl w-24 h-24 flex items-center justify-center flex-shrink-0">
-                    <span className="text-5xl">{dish.emoji}</span>
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-white font-bold text-lg">{getDishName(dish)}</h3>
-                      <span className="text-yellow-400 font-bold text-lg whitespace-nowrap">
-                        {dish.priceStr}
-                      </span>
-                    </div>
-                    <p className="text-gray-400 text-sm mb-3">
-                      {getDishDesc(dish)}
-                    </p>
-                    <div className="flex gap-2 flex-wrap">
-                      {dish.vegan && (
-                        <span className="text-xs bg-green-900 text-green-400 px-3 py-1 rounded-full font-semibold">
-                          {getText('vegan')}
-                        </span>
-                      )}
-                      {dish.vegetarian && !dish.vegan && (
-                        <span className="text-xs bg-green-900 text-green-400 px-3 py-1 rounded-full font-semibold">
-                          {getText('vegetarian')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="text-center py-20">
-              <p className="text-gray-400 text-lg">Keine Gerichte gefunden.</p>
-            </div>
-          )}
+        
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+          <input
+            type="text"
+            placeholder={getText('searchPlaceholder')}
+            className="w-full bg-gray-900 text-white pl-12 pr-4 py-3 rounded-xl border border-gray-800 focus:border-yellow-400 focus:outline-none placeholder-gray-500"
+          />
         </div>
       </div>
-    );
-  };
+
+      <div className="p-4 space-y-4 pb-24">
+        {dishes.map((dish) => (
+          <div
+            key={dish.id}
+            className="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800"
+          >
+            <div className="flex gap-4 p-4">
+              <div className="bg-gray-800 rounded-xl w-24 h-24 flex items-center justify-center flex-shrink-0">
+                <span className="text-5xl">{dish.emoji}</span>
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h3 className="text-white font-bold text-lg">{getDishName(dish)}</h3>
+                  <span className="text-yellow-400 font-bold text-lg whitespace-nowrap">
+                    {dish.priceStr}
+                  </span>
+                </div>
+                <p className="text-gray-400 text-sm mb-3">
+                  {getDishDesc(dish)}
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  {dish.vegan && (
+                    <span className="text-xs bg-green-900 text-green-400 px-3 py-1 rounded-full font-semibold">
+                      {getText('vegan')}
+                    </span>
+                  )}
+                  {dish.vegetarian && !dish.vegan && (
+                    <span className="text-xs bg-green-900 text-green-400 px-3 py-1 rounded-full font-semibold">
+                      {getText('vegetarian')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   // SCREEN 4: Filter & Search Input
   const Screen4 = () => {
@@ -483,6 +498,45 @@ const CompleteGuestFlow = () => {
               {getText('glutenFreeOnly')}
             </label>
           </div>
+
+          <div className="flex items-center gap-4 bg-gray-900 p-4 rounded-2xl border border-gray-800">
+            <input
+              type="checkbox"
+              id="lactoseFree"
+              checked={lactoseFreeOnly}
+              onChange={(e) => setLactoseFreeOnly(e.target.checked)}
+              className="w-6 h-6 accent-yellow-400"
+            />
+            <label htmlFor="lactoseFree" className="text-white font-medium flex-1">
+              {getText('lactoseFreeOnly')}
+            </label>
+          </div>
+
+          <div className="flex items-center gap-4 bg-gray-900 p-4 rounded-2xl border border-gray-800">
+            <input
+              type="checkbox"
+              id="nutFree"
+              checked={nutFreeOnly}
+              onChange={(e) => setNutFreeOnly(e.target.checked)}
+              className="w-6 h-6 accent-yellow-400"
+            />
+            <label htmlFor="nutFree" className="text-white font-medium flex-1">
+              {getText('nutFreeOnly')}
+            </label>
+          </div>
+
+          <div className="flex items-center gap-4 bg-gray-900 p-4 rounded-2xl border border-gray-800">
+            <input
+              type="checkbox"
+              id="shellfishFree"
+              checked={shellfishFreeOnly}
+              onChange={(e) => setShellfishFreeOnly(e.target.checked)}
+              className="w-6 h-6 accent-yellow-400"
+            />
+            <label htmlFor="shellfishFree" className="text-white font-medium flex-1">
+              {getText('shellfishFreeOnly')}
+            </label>
+          </div>
         </div>
 
         {/* Price Filter */}
@@ -532,6 +586,9 @@ const CompleteGuestFlow = () => {
               setActiveSearch(searchTerm);
               setActiveDietType(dietType);
               setActiveGlutenFree(glutenFreeOnly);
+              setActiveLactoseFree(lactoseFreeOnly);
+              setActiveNutFree(nutFreeOnly);
+              setActiveShellfishFree(shellfishFreeOnly);
               setActiveMinPrice(minPrice);
               setActiveMaxPrice(maxPrice);
               setCurrentScreen(5);
@@ -562,7 +619,7 @@ const CompleteGuestFlow = () => {
             <h1 className="text-yellow-400 text-2xl font-bold">{getText('filteredDishes')}</h1>
           </div>
 
-          {(activeSearch || activeGlutenFree || activeDietType !== 'all' || activeMinPrice > 0 || activeMaxPrice < 20) && (
+          {(activeSearch || activeGlutenFree || activeLactoseFree || activeNutFree || activeShellfishFree || activeDietType !== 'all' || activeMinPrice > 0 || activeMaxPrice < 20) && (
             <div className="bg-yellow-400 text-black px-4 py-2 rounded-lg text-sm font-semibold">
               {activeSearch ? (
                 <span>{getText('searchTerm')}: {activeSearch}</span>
